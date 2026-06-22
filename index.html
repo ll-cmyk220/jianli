@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI 求职 Agent</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar" aria-label="AI 求职 Agent 导航">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">AI</div>
+          <div>
+            <h1>AI 求职 Agent</h1>
+            <p>定位、匹配、定制、面试准备</p>
+          </div>
+        </div>
+
+        <nav class="nav-list" aria-label="工作区导航">
+          <a class="active" href="#resume-section"><span>01</span>简历画像</a>
+          <a href="#career-test-section"><span>02</span>职业画像诊断</a>
+          <a href="#job-pool-section"><span>03</span>岗位池</a>
+          <a href="#match-section"><span>04</span>JD 匹配</a>
+          <a href="#delivery-tabs"><span>05</span>投递材料</a>
+        </nav>
+
+        <section class="sidebar-card">
+          <h2>当前 Agent 状态</h2>
+          <div class="agent-state">
+            <span class="state-dot" aria-hidden="true"></span>
+            <strong id="agentState">等待简历和岗位信息</strong>
+          </div>
+          <div class="side-metric">
+            <span>已选岗位</span>
+            <strong id="sideSelected">0</strong>
+          </div>
+          <div class="side-metric">
+            <span>平均匹配度</span>
+            <strong id="sideScore">--</strong>
+          </div>
+          <div class="side-metric">
+            <span>投递版本</span>
+            <strong id="sideVersions">0</strong>
+          </div>
+        </section>
+      </aside>
+
+      <section class="workspace" id="workspace">
+        <header class="hero-panel">
+          <div>
+            <p class="eyebrow">AI 求职 Agent</p>
+            <h2>从简历画像到面试准备的一体化求职工作台</h2>
+            <p>流程：简历画像 → 职业画像诊断 → 岗位推荐 → JD 匹配 → 简历定制 → 面试准备。</p>
+          </div>
+          <div class="hero-actions">
+            <button class="ghost-button" id="loadSample" type="button">载入示例</button>
+            <button class="primary-button" id="runAgentBtn" type="button">运行 Agent</button>
+          </div>
+        </header>
+
+        <section class="flow-strip" aria-label="求职流程">
+          <span>简历画像</span>
+          <span>职业画像诊断</span>
+          <span>岗位推荐</span>
+          <span>JD 匹配</span>
+          <span>简历定制</span>
+          <span>面试准备</span>
+        </section>
+
+        <section class="dashboard-grid">
+          <article class="card summary-card">
+            <div class="card-header">
+              <div>
+                <h3>Agent 摘要</h3>
+                <p>根据当前简历、测试和岗位池生成。</p>
+              </div>
+              <span class="chip strong" id="diagnosisStatus">未运行</span>
+            </div>
+            <div class="score-ring" id="radialScore" style="--score: 0">
+              <strong>--</strong>
+              <span>JobFit</span>
+            </div>
+            <div class="summary-list">
+              <div>
+                <span>职业定位</span>
+                <p id="positioningSummary">等待简历画像与职业画像诊断。</p>
+              </div>
+              <div>
+                <span>主要优势</span>
+                <p id="strengthSummary">等待识别项目、技能和表达证据。</p>
+              </div>
+              <div>
+                <span>下一步动作</span>
+                <p id="nextAction">先粘贴简历并加入至少一个岗位 JD。</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card recommendations-card">
+            <div class="card-header">
+              <div>
+                <h3>推荐岗位方向</h3>
+                <p>结合简历画像和职业画像诊断结果排序。</p>
+              </div>
+              <span class="chip" id="recommendationCount">0 个方向</span>
+            </div>
+            <div id="roleRecommendations" class="role-grid empty-state">运行 Agent 后显示推荐方向。</div>
+          </article>
+        </section>
+
+        <section class="card" id="resume-section">
+          <div class="section-title">
+            <div>
+              <p class="eyebrow">Step 1</p>
+              <h3>简历解析</h3>
+              <p>支持上传或粘贴简历，自动提取教育、技能、项目、经历、优势标签和短板标签。</p>
+            </div>
+            <span class="chip" id="fileStatus">DOCX / PDF / TXT</span>
+          </div>
+          <div class="input-grid">
+            <div>
+              <label for="resumeFile">上传简历</label>
+              <input id="resumeFile" type="file" accept=".doc,.docx,.pdf,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+              <label for="targetKeyword">目标岗位关键词</label>
+              <input id="targetKeyword" type="text" placeholder="例如：AI 产品经理 / 用户研究 / 数据分析" />
+              <label for="resumeText">简历正文</label>
+              <textarea id="resumeText" placeholder="粘贴简历正文，或上传文件后自动填充"></textarea>
+            </div>
+            <div id="resumeProfile" class="profile-grid empty-state">等待解析简历画像。</div>
+          </div>
+        </section>
+
+        <section class="card" id="career-test-section">
+          <div class="section-title">
+            <div>
+              <p class="eyebrow">Step 2</p>
+              <h3>职业画像诊断</h3>
+              <p>通过职业兴趣测评和 AI 对话访谈，识别你的兴趣类型、能力优势和适合岗位方向。</p>
+            </div>
+            <button class="ghost-button" id="resetTestBtn" type="button">重置测试</button>
+          </div>
+          <div class="diagnosis-entry-grid">
+            <button class="diagnosis-entry active" id="questionnaireModeBtn" type="button">
+              <strong>标准问卷测评</strong>
+              <span>适合快速完成，约 5-8 分钟</span>
+            </button>
+            <button class="diagnosis-entry" id="chatModeBtn" type="button">
+              <strong>AI 对话测评</strong>
+              <span>适合不知道自己适合什么方向的用户，由 AI 职业顾问逐步引导</span>
+            </button>
+          </div>
+          <div class="career-diagnosis-layout">
+            <div class="questionnaire-panel">
+              <div class="questionnaire-topline">
+                <div>
+                  <b id="questionProgress">第 1-5 题 / 共 36 题</b>
+                  <p class="helper-text">1 分非常不喜欢，5 分非常喜欢。每页 5 题，完成后生成 RIASEC 职业画像。</p>
+                </div>
+                <span class="chip" id="riasecCodeChip">RIASEC 未生成</span>
+              </div>
+              <div class="scale-legend" aria-label="评分说明">
+                <span>非常不喜欢</span>
+                <span>不太喜欢</span>
+                <span>一般</span>
+                <span>比较喜欢</span>
+                <span>非常喜欢</span>
+              </div>
+              <div id="careerTest" class="question-page"></div>
+              <div class="button-row questionnaire-actions">
+                <button class="ghost-button" id="prevQuestionPage" type="button">上一页</button>
+                <button class="primary-button" id="nextQuestionPage" type="button">下一页</button>
+                <button class="secondary-button" id="finishQuestionnaire" type="button">生成问卷画像</button>
+              </div>
+            </div>
+            <aside class="ai-advisor-panel" id="careerAdvisor">
+              <div class="advisor-header">
+                <div>
+                  <h3>AI 职业顾问</h3>
+                  <p>结构化访谈会持续更新你的 careerProfile。</p>
+                </div>
+                <span class="chip" id="advisorStepChip">访谈 0/7</span>
+              </div>
+              <div class="advisor-messages" id="advisorMessages"></div>
+              <div class="quick-options" id="advisorQuickOptions">
+                <button type="button" data-quick="我想测试适合什么工作">我想测试适合什么工作</button>
+                <button type="button" data-quick="我已经有目标岗位">我已经有目标岗位</button>
+                <button type="button" data-quick="我不知道该往哪个方向走">我不知道该往哪个方向走</button>
+                <button type="button" data-quick="我想根据简历推荐岗位">我想根据简历推荐岗位</button>
+              </div>
+              <div class="advisor-input-row">
+                <input id="advisorInput" type="text" placeholder="回答当前问题，或描述你的偏好" />
+                <button class="primary-button" id="sendAdvisorMessage" type="button">发送</button>
+              </div>
+            </aside>
+          </div>
+          <div id="testResult" class="career-result-grid empty-state">完成问卷或 AI 对话后，生成职业兴趣代码、六维得分、岗位方向和下一步行动。</div>
+        </section>
+
+        <section class="card" id="job-pool-section">
+          <div class="section-title">
+            <div>
+              <p class="eyebrow">Step 3</p>
+              <h3>岗位池</h3>
+              <p>粘贴多个 JD 加入岗位池，勾选想投递的岗位并管理状态。</p>
+            </div>
+            <button class="primary-button" id="addJobBtn" type="button">加入岗位池</button>
+          </div>
+          <div class="job-input-grid">
+            <div>
+              <label for="jobTitleInput">岗位名称</label>
+              <input id="jobTitleInput" type="text" placeholder="例如：AI 产品经理" />
+            </div>
+            <div>
+              <label for="companyInput">公司</label>
+              <input id="companyInput" type="text" placeholder="例如：某 AI SaaS 公司" />
+            </div>
+          </div>
+          <label for="jobDescriptionInput">岗位 JD</label>
+          <textarea id="jobDescriptionInput" placeholder="粘贴岗位职责、任职要求、加分项。多个岗位请逐个加入岗位池。"></textarea>
+          <div id="jobPool" class="job-pool empty-state">岗位池为空。先粘贴一个 JD 并点击“加入岗位池”。</div>
+        </section>
+
+        <section class="insight-grid" id="match-section">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3>JD 匹配拆分</h3>
+                <p>每个岗位按技能、项目、行业、关键词、表达、转岗风险拆分，不只看总分。</p>
+              </div>
+              <button class="icon-button" type="button" data-copy="matchBreakdown">复制</button>
+            </div>
+            <div id="matchBreakdown" class="dimension-list empty-state">选择岗位并运行 Agent 后显示匹配度分析。</div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3>投递策略</h3>
+                <p>按岗位给出优势、短板和建议投递策略。</p>
+              </div>
+              <span class="chip" id="strategyCount">0 个岗位</span>
+            </div>
+            <div id="strategyOutput" class="output-list empty-state">等待生成投递策略。</div>
+          </article>
+        </section>
+
+        <section class="card delivery-panel" id="delivery-tabs">
+          <div class="tabs" role="tablist" aria-label="投递材料模块">
+            <button class="active" type="button" data-tab="rewrite">简历改写</button>
+            <button type="button" data-tab="greeting">招呼语</button>
+            <button type="button" data-tab="interview">面试建议</button>
+            <button type="button" data-tab="versions">投递管理</button>
+            <button type="button" data-tab="preview">简历预览</button>
+            <button type="button" data-tab="export">导出</button>
+          </div>
+
+          <article class="tab-panel active" id="tab-rewrite">
+            <div class="card-header">
+              <div>
+                <h3>针对性简历改写</h3>
+                <p>包含个人摘要、技能模块、项目经历、关键词补充和不建议写入内容。</p>
+              </div>
+              <button class="ghost-button" id="toggleMoreSuggestions" type="button">展开更多</button>
+            </div>
+            <div id="revisionList" class="revision-list empty-state">勾选岗位后运行 Agent，生成逐条改写建议。</div>
+          </article>
+
+          <article class="tab-panel" id="tab-greeting">
+            <div class="card-header">
+              <div>
+                <h3>招呼语生成</h3>
+                <p>Boss 直聘版、邮件版、内推私信版，尽量具体而非模板化。</p>
+              </div>
+              <button class="icon-button" type="button" data-copy="greetingOutput">复制</button>
+            </div>
+            <div id="greetingOutput" class="output-list empty-state">等待生成招呼语。</div>
+          </article>
+
+          <article class="tab-panel" id="tab-interview">
+            <div class="card-header">
+              <div>
+                <h3>面试模拟与建议</h3>
+                <p>覆盖自我介绍、项目深挖、转岗解释、风险问题和岗位专业问题。</p>
+              </div>
+              <button class="icon-button" type="button" data-copy="interviewOutput">复制</button>
+            </div>
+            <div id="interviewOutput" class="output-list empty-state">等待生成面试准备清单。</div>
+          </article>
+
+          <article class="tab-panel" id="tab-versions">
+            <div class="card-header">
+              <div>
+                <h3>投递管理</h3>
+                <p>保存生成好的投递版本，并维护待投递、已投递、面试中、已拒绝、已通过状态。</p>
+              </div>
+              <button class="primary-button" id="saveVersionsBtn" type="button">保存投递版本</button>
+            </div>
+            <div id="deliveryVersions" class="version-list empty-state">尚未保存投递版本。</div>
+          </article>
+
+          <article class="tab-panel" id="tab-preview">
+            <div class="preview-layout">
+              <div>
+                <div class="card-header">
+                  <div>
+                    <h3>简历预览</h3>
+                    <p id="activeTemplateName">模板：清爽单列</p>
+                  </div>
+                  <button class="ghost-button" id="resetPreview" type="button">还原</button>
+                </div>
+                <p class="helper-text">可直接在预览里微调文字。采纳建议后，预览会自动应用。</p>
+              </div>
+              <div class="resume-canvas">
+                <div id="resumeTemplate" class="resume-template" data-template="college"></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="tab-panel" id="tab-export">
+            <div class="export-grid">
+              <div>
+                <h3>导出投递材料</h3>
+                <p class="helper-text">当前版本可导出为 Word，PDF 使用浏览器打印另存。</p>
+              </div>
+              <div class="export-actions">
+                <button class="primary-button" id="exportWordBtn" type="button">导出 Word</button>
+                <button class="secondary-button" id="exportPdfBtn" type="button">导出 PDF</button>
+              </div>
+            </div>
+            <p class="helper-text" id="exportStatus">生成投递版本后即可导出。</p>
+          </article>
+        </section>
+      </section>
+    </main>
+
+    <template id="revisionTemplate">
+      <article class="revision-card">
+        <div class="revision-topline">
+          <span class="tag"></span>
+          <h4></h4>
+        </div>
+        <dl>
+          <div>
+            <dt>问题诊断</dt>
+            <dd class="problem"></dd>
+          </div>
+          <div>
+            <dt>修改原因</dt>
+            <dd class="logic"></dd>
+          </div>
+          <div>
+            <dt>推荐表达</dt>
+            <dd class="replacement"></dd>
+          </div>
+          <div>
+            <dt>对应 JD 关键词</dt>
+            <dd class="keywords"></dd>
+          </div>
+        </dl>
+        <div class="button-row">
+          <button class="primary-button accept-btn" type="button">采纳</button>
+          <button class="ghost-button skip-btn" type="button">跳过</button>
+        </div>
+      </article>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

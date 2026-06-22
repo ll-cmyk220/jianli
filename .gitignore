@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+
+# Environment and local configuration
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+.python-version
+.venv/
+venv/
+env/
+
+# Generated resume previews and test outputs
+rendered-resume-test/
+
+# Local/generated resume documents in the project root.
+# Template files under assets/templates/ and reference-templates/ are tracked.
+/*.docx
+!/assets/templates/*.docx
+!/reference-templates/*.docx
+
+# Build/cache output
+dist/
+build/
+out/
+.cache/
+.parcel-cache/
+.vite/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
